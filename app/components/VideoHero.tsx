@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
 type Source = { src: string; type: string };
 
 export default function VideoHero({
@@ -13,18 +14,37 @@ export default function VideoHero({
   children?: React.ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [saveData, setSaveData] = useState(false);
 
-  const { prefersReducedMotion, saveData } = useMemo(() => {
-    const prm =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-    const sd = (navigator as any)?.connection?.saveData ?? false;
-    return { prefersReducedMotion: prm, saveData: !!sd };
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean };
+      }
+    ).connection;
+
+    const update = () => {
+      setPrefersReducedMotion(mediaQuery.matches);
+      setSaveData(!!connection?.saveData);
+    };
+
+    update();
+
+    const handleChange = () => update();
+    mediaQuery.addEventListener?.("change", handleChange);
+
+    return () => {
+      mediaQuery.removeEventListener?.("change", handleChange);
+    };
   }, []);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
     if (prefersReducedMotion || saveData) return;
+
     el.play().catch(() => {});
   }, [prefersReducedMotion, saveData]);
 
@@ -47,7 +67,6 @@ export default function VideoHero({
 
       <div className="pointer-events-none absolute inset-0 bg-black/40" />
 
-      {/* center content */}
       <div className="absolute inset-0 z-10 flex items-center justify-center">
         {children}
       </div>
