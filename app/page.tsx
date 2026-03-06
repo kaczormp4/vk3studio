@@ -13,8 +13,8 @@ export default function HomePage() {
       {/* HERO */}
       <section className="snap-start min-h-[100dvh]">
         <VideoHero
-          poster="/video/studio-poster.jpg"
-          sources={[{ src: "/video/v0.mp4", type: "video/mp4" }]}
+          poster="/images/studio-poster.jpg"
+          sources={[{ src: "/images/v0.mp4", type: "video/mp4" }]}
         >
           <AnimatedHeadline />
         </VideoHero>
